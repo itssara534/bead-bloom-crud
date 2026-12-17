@@ -1,0 +1,1 @@
+Run `npm install` from the project root. The postinstall script copies the required local Bootstrap, jQuery and DataTables distribution files into this folder. The HTML pages load the libraries from this folder; no CDN links are used.
