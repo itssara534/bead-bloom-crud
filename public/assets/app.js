@@ -17,3 +17,12 @@ $('#productForm').on('submit',async function(e){e.preventDefault();const id=$('#
 $('#addBtn').on('click',openAdd);$('#productsTable').on('click','.view-btn',function(){openView($(this).data('id'));});$('#productsTable').on('click','.edit-btn',function(){openEdit($(this).data('id'));});$('#productsTable').on('click','.delete-btn',async function(){const id=$(this).data('id'),p=products.find(x=>x.id===id);if(!confirm(`Delete “${p?.name||'this product'}”? This cannot be undone.`))return;try{await api('/api/product?id='+id,{method:'DELETE'});notice('Product deleted.');await load();}catch(e){notice(e.message,'danger');}});
 $('#productsTable').on('click','.product-thumb',function(){const id=$(this).data('image-id');$('#largeImage').attr('src','/api/image?id='+id);imageModal.show();});$('#statusFilter').on('change',function(){table.column(9).search(this.value?'^'+this.value+'$':'',true,false).draw();});$('#csvBtn').on('click',()=>table.button?table.button('.buttons-csv').trigger():downloadCsv());function downloadCsv(){const rows=[['Code','Product','Category','Price','Quantity','Material','Color','Size','Status'],...table.rows({search:'applied'}).data().toArray().map(p=>[p.product_code,p.name,p.category,p.price,p.quantity,p.material,p.color,p.size,p.status])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='bead-and-bloom-products.csv';a.click();URL.revokeObjectURL(a.href);}$('#printBtn').on('click',()=>window.print());$('#themeToggle').on('click',function(){const dark=document.documentElement.getAttribute('data-bs-theme')!=='dark';document.documentElement.setAttribute('data-bs-theme',dark?'dark':'light');$(this).text(dark?'☀️ Light mode':'🌙 Dark mode');});$('#logoutBtn').on('click',async()=>{try{await api('/api/logout',{method:'POST'});}finally{location.href='/login.html';}});
 $(async()=>{modal=new bootstrap.Modal('#productModal');viewModal=new bootstrap.Modal('#viewModal');imageModal=new bootstrap.Modal('#imageModal');await start();});
+// Auto-update Status dropdown based on Quantity
+document.getElementById('quantity')?.addEventListener('input', (e) => {
+  const qty = parseInt(e.target.value, 10);
+  const statusEl = document.getElementById('status');
+  if (!statusEl || statusEl.value === 'Archived' || isNaN(qty)) return;
+  if (qty === 0) statusEl.value = 'Out of Stock';
+  else if (qty <= 4) statusEl.value = 'Low Stock';
+  else statusEl.value = 'In Stock';
+});
