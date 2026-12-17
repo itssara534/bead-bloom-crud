@@ -1,0 +1,9 @@
+{
+  "name": "bead-and-bloom-inventory",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"postinstall": "node scripts/copy-vendor.js", "dev": "vercel dev", "deploy": "vercel --prod"},
+  "dependencies": {"@neondatabase/serverless": "^1.0.2", "bcryptjs": "^2.4.3", "bootstrap": "^5.3.8", "jquery": "^3.7.1", "datatables.net": "^2.3.4", "datatables.net-bs5": "^2.3.4"},
+  "devDependencies": {"vercel": "^48.1.0"}
+}
